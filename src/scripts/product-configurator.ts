@@ -1,4 +1,5 @@
 import { setCart, type CartLine } from "./cart-client";
+import { trackPixel } from "./meta-pixel";
 
 function formatVnd(amount: number): string {
   return amount.toLocaleString("vi-VN");
@@ -42,7 +43,17 @@ function init() {
     checkoutBtn!.disabled = !selectedWine || selectedQty < 1 || selectedQty > currentAvailableQty();
   }
 
+  function trackViewContent() {
+    if (!selectedWine?.dataset.productId) return;
+    trackPixel("ViewContent", {
+      content_ids: [selectedWine.dataset.productId],
+      content_name: selectedWine.dataset.productName,
+      value: currentUnitPrice(),
+    });
+  }
+
   function selectWine(btn: HTMLButtonElement) {
+    const changed = btn !== selectedWine;
     selectedWine = btn;
     wineOptions.forEach((o) => (o.dataset.selected = o === btn ? "true" : "false"));
     if (imageEl) imageEl.src = btn.dataset.productImage ?? "";
@@ -50,6 +61,7 @@ function init() {
     if (unitPriceEl) unitPriceEl.textContent = formatVnd(currentUnitPrice());
     if (unitSuffixEl) unitSuffixEl.textContent = btn.dataset.unitSuffix ?? "";
     render();
+    if (changed) trackViewContent();
   }
 
   function selectQty(btn: HTMLButtonElement) {
@@ -74,10 +86,18 @@ function init() {
     const lines: CartLine[] = [{ productId, quantity: selectedQty }];
 
     setCart(lines);
+    trackPixel("AddToCart", {
+      content_ids: [productId],
+      content_name: selectedWine.dataset.productName,
+      contents: [{ id: productId, quantity: selectedQty, item_price: currentUnitPrice() }],
+      num_items: selectedQty,
+      value: currentUnitPrice() * selectedQty,
+    });
     window.location.href = "/checkout";
   });
 
   render();
+  trackViewContent();
 }
 
 // Warm the browser cache with every option's image so switching wine type

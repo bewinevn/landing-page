@@ -1,6 +1,7 @@
 // Wires the Black Friday combo option into the /products configurator.
 // The existing product-configurator.ts keeps handling single wines; this
 // script only takes over while the combo is selected.
+import { trackPixel } from "./meta-pixel";
 import { setCart, type CartLine } from "./cart-client";
 
 interface ComboLine {
@@ -130,6 +131,13 @@ function init() {
         unitPriceOverrideVnd: l.unitPriceVnd,
       }));
       setCart(cartLines);
+      trackPixel("AddToCart", {
+        content_ids: cartLines.map((l) => l.productId),
+        content_name: "Combo",
+        contents: cartLines.map((l) => ({ id: l.productId, quantity: l.quantity, item_price: l.unitPriceOverrideVnd })),
+        num_items: cartLines.reduce((sum, l) => sum + l.quantity, 0),
+        value: cartLines.reduce((sum, l) => sum + (l.unitPriceOverrideVnd ?? 0) * l.quantity, 0),
+      });
       window.location.href = "/checkout";
     },
     { capture: true },

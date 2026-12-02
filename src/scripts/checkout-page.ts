@@ -1,4 +1,5 @@
 import { clearCart, getCart } from "./cart-client";
+import { trackPixel } from "./meta-pixel";
 
 declare global {
   interface Window {
@@ -83,6 +84,7 @@ async function renderSummary(): Promise<void> {
 
   linesEl.innerHTML = "";
   subtotalVnd = 0;
+  const pixelContents: { id: string; quantity: number; item_price: number }[] = [];
   for (const line of cart) {
     const product = byId.get(line.productId);
     if (!product) continue;
@@ -90,6 +92,7 @@ async function renderSummary(): Promise<void> {
     const isFreeLine = line.isGift || unitPrice === 0;
     const lineTotal = unitPrice * line.quantity;
     subtotalVnd += lineTotal;
+    pixelContents.push({ id: product.id, quantity: line.quantity, item_price: unitPrice });
     const row = document.createElement("div");
     row.className = "flex justify-between text-sm";
     row.innerHTML = `
@@ -99,6 +102,12 @@ async function renderSummary(): Promise<void> {
     linesEl.appendChild(row);
   }
   updateTotal();
+  trackPixel("InitiateCheckout", {
+    content_ids: pixelContents.map((c) => c.id),
+    contents: pixelContents,
+    num_items: pixelContents.reduce((sum, c) => sum + c.quantity, 0),
+    value: subtotalVnd,
+  });
 }
 
 // COD is the only payment method offered — no picker to read anymore.

@@ -99,6 +99,19 @@ const isCod = payment.provider === 'manual';
   </div>
 </Layout>
 
+<script define:vars={{
+  pixelPurchase: {
+    reference: order.reference,
+    value: order.total_vnd,
+    contents: items
+      .filter((item) => item.unit_price_vnd > 0)
+      .map((item) => ({ id: item.product_id, quantity: item.quantity, item_price: item.unit_price_vnd })),
+  },
+}}>
+  window.__BEWINE_PIXEL_PURCHASE__ = pixelPurchase;
+</script>
+<script src="../../scripts/order-pixel.ts"></script>
+
 {!isCod && (
   <>
     <script define:vars={{ reference: order.reference, paidTitle: t('order.paidTitle'), paidDesc: t('order.paidDesc') }}>
