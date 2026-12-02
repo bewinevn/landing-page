@@ -8,13 +8,18 @@ import Footer from "../components/Footer.astro";
 import PageLoader from "../components/PageLoader.astro";
 import BlackFridayBar from "../components/BlackFridayBar.astro";
 import MetaPixel from "../components/MetaPixel.astro";
+import SnowEffect from "../components/SnowEffect.astro";
 import { isBlackFridayActive } from "../config/blackFriday";
+import { isSnowActive } from "../config/christmas";
 
 const { title } = Astro.props;
 
 const lang = getLangFromUrl(Astro.url);
 // Black Friday announcement bar, shown 26/11 - 28/11 (Vietnam time) only.
 const blackFriday = isBlackFridayActive();
+// Christmas snow effect, on/off switch in src/config/christmas.ts.
+// Kept off the cart / checkout / order pages so nothing distracts from paying.
+const snow = isSnowActive() && !/^\/(en\/)?(cart|checkout|orders)(\/|$)/.test(Astro.url.pathname);
 ---
 
 <!DOCTYPE html>
@@ -85,6 +90,7 @@ const blackFriday = isBlackFridayActive();
     <Header />
     <slot />
     <Footer />
+    {snow && <SnowEffect />}
   </body>
 </html>
 

@@ -1,0 +1,176 @@
+---
+// Christmas snow: 6-point canvas snowflakes in two layers.
+// - Back layer: small, faint, slow flakes, under the header and popups.
+// - Front layer: bigger, clearer flakes over the content.
+// Both layers ignore clicks (pointer-events: none). Flakes drift away from
+// the mouse and are pushed along by fast horizontal mouse moves.
+// Starts only after the page has loaded and the browser is idle; skipped for
+// prefers-reduced-motion; pauses while the tab is hidden; fewer flakes on mobile.
+// Not shown on cart / checkout / order pages (see Layout.astro).
+// Turn on/off in src/config/christmas.ts.
+import { SNOW_END } from '../config/christmas';
+---
+
+<span id="bw-snow-on" hidden></span>
+<script is:inline define:vars={{ SNOW_END }}>
+  (function (w, d) {
+    if (w.__bewineSnow) {
+      return; // already running; the astro:after-swap handler re-attaches the canvases
+    }
+    if (Date.now() >= Date.parse(SNOW_END)) return; // guard for CDN-cached pages
+    if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var api = { attach: function () {} };
+    w.__bewineSnow = api;
+
+    function start() {
+      var mobile = w.matchMedia('(max-width: 767px)').matches || w.matchMedia('(pointer: coarse)').matches;
+      var DPR = Math.min(w.devicePixelRatio || 1, 2);
+      var W = 0, H = 0;
+
+      // ---- Pre-render flake sprites once (drawImage per frame is cheap) ----
+      function makeSprite(px) {
+        var pad = 3, s = Math.ceil((px + pad * 2) * DPR);
+        var c = d.createElement('canvas');
+        c.width = c.height = s;
+        var g = c.getContext('2d');
+        g.scale(DPR, DPR);
+        g.translate(px / 2 + pad, px / 2 + pad);
+        var r = px / 2;
+        function arms() {
+          g.beginPath();
+          for (var i = 0; i < 6; i++) {
+            var a = (Math.PI / 3) * i, ca = Math.cos(a), sa = Math.sin(a);
+            g.moveTo(0, 0);
+            g.lineTo(ca * r, sa * r);
+            // V branch at ~55% of the arm
+            var bx = ca * r * 0.55, by = sa * r * 0.55, bl = r * 0.32;
+            for (var k = -1; k <= 1; k += 2) {
+              var b = a + k * (Math.PI / 4);
+              g.moveTo(bx, by);
+              g.lineTo(bx + Math.cos(b) * bl, by + Math.sin(b) * bl);
+            }
+          }
+          g.stroke();
+        }
+        g.lineCap = 'round';
+        // soft rose outline so white flakes still read on the light pink background
+        g.strokeStyle = 'rgba(167,30,34,0.28)';
+        g.lineWidth = Math.max(1.6, px / 5);
+        arms();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = Math.max(0.9, px / 9);
+        arms();
+        return { img: c, size: s / DPR };
+      }
+      var sprites = {};
+      function sprite(px) { return sprites[px] || (sprites[px] = makeSprite(px)); }
+
+      // ---- Layers ----
+      function makeLayer(z, count, minPx, maxPx, minA, maxA, speed) {
+        var c = d.createElement('canvas');
+        c.setAttribute('aria-hidden', 'true');
+        c.className = 'bw-snow';
+        c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:' + z + ';';
+        return { c: c, g: c.getContext('2d'), count: count, minPx: minPx, maxPx: maxPx, minA: minA, maxA: maxA, speed: speed, flakes: [] };
+      }
+      var layers = [
+        makeLayer(1, mobile ? 14 : 35, 3, 7, 0.35, 0.6, 0.45),
+        makeLayer(45, mobile ? 6 : 14, 8, 14, 0.7, 0.95, 0.8),
+      ];
+
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+      function newFlake(L, top) {
+        var px = Math.round(rnd(L.minPx, L.maxPx));
+        return {
+          x: rnd(0, W), y: top ? rnd(-40, -10) : rnd(0, H),
+          px: px, sp: sprite(px), a: rnd(L.minA, L.maxA),
+          vy: (0.25 + px * 0.05) * L.speed * rnd(0.8, 1.2),
+          phase: rnd(0, Math.PI * 2), sway: rnd(0.3, 0.9), swayF: rnd(0.008, 0.02),
+          rot: rnd(0, Math.PI * 2), vr: rnd(-0.008, 0.008),
+          ox: 0, vx: 0,
+        };
+      }
+      function resize() {
+        W = w.innerWidth; H = w.innerHeight;
+        layers.forEach(function (L) {
+          L.c.width = Math.round(W * DPR); L.c.height = Math.round(H * DPR);
+          L.g.setTransform(DPR, 0, 0, DPR, 0, 0);
+          while (L.flakes.length < L.count) L.flakes.push(newFlake(L, false));
+        });
+      }
+
+      api.attach = function () {
+        layers.forEach(function (L) { if (!L.c.isConnected && d.body) d.body.appendChild(L.c); });
+      };
+
+      // ---- Mouse: repel within ~90px, horizontal swipes make wind ----
+      var mx = -9999, my = -9999, lastMx = null, wind = 0;
+      w.addEventListener('mousemove', function (e) {
+        if (lastMx !== null) wind += (e.clientX - lastMx) * 0.02;
+        wind = Math.max(-3, Math.min(3, wind));
+        lastMx = mx = e.clientX; my = e.clientY;
+      }, { passive: true });
+      d.addEventListener('mouseleave', function () { mx = my = -9999; lastMx = null; });
+
+      var R = 90, R2 = R * R, raf = 0, t = 0;
+      function step() {
+        t++;
+        wind *= 0.96;
+        for (var li = 0; li < layers.length; li++) {
+          var L = layers[li], g = L.g, depth = li === 0 ? 0.6 : 1;
+          g.clearRect(0, 0, W, H);
+          for (var i = 0; i < L.flakes.length; i++) {
+            var f = L.flakes[i];
+            f.y += f.vy;
+            f.phase += f.swayF;
+            f.rot += f.vr;
+            var x = f.x + f.ox + Math.sin(f.phase) * f.sway * 12;
+            var dx = x - mx, dy = f.y - my, dd = dx * dx + dy * dy;
+            if (dd < R2 && dd > 0.01) {
+              var dist = Math.sqrt(dd), push = (1 - dist / R) * 1.4 * depth;
+              f.vx += (dx / dist) * push;
+              f.y += (dy / dist) * push * 0.6;
+            }
+            f.vx += wind * 0.04 * depth;
+            f.vx *= 0.92;
+            f.ox += f.vx;
+            if (f.y > H + 20 || x < -40 || x > W + 40) {
+              L.flakes[i] = newFlake(L, true);
+              if (x < -40) L.flakes[i].x = W + 10 - Math.sin(L.flakes[i].phase) * 10;
+              else if (x > W + 40) L.flakes[i].x = -10;
+              continue;
+            }
+            var s = f.sp.size;
+            g.globalAlpha = f.a;
+            g.save();
+            g.translate(x, f.y);
+            g.rotate(f.rot);
+            g.drawImage(f.sp.img, -s / 2, -s / 2, s, s);
+            g.restore();
+          }
+        }
+        raf = w.requestAnimationFrame(step);
+      }
+      function play() { if (!raf) raf = w.requestAnimationFrame(step); }
+      function pause() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } }
+
+      resize();
+      api.attach();
+      w.addEventListener('resize', resize, { passive: true });
+      d.addEventListener('visibilitychange', function () { d.hidden || !d.getElementById('bw-snow-on') ? pause() : play(); });
+      // After a view transition: keep snowing only on pages that include this component.
+      d.addEventListener('astro:after-swap', function () {
+        if (d.getElementById('bw-snow-on')) { api.attach(); if (!d.hidden) play(); }
+        else pause();
+      });
+      if (!d.hidden) play();
+    }
+
+    function whenIdle(fn) {
+      'requestIdleCallback' in w ? w.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500);
+    }
+    if (d.readyState === 'complete') whenIdle(start);
+    else w.addEventListener('load', function () { whenIdle(start); });
+  })(window, document);
+</script>
