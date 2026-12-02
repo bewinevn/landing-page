@@ -1,0 +1,119 @@
+---
+// Meta (Facebook) Pixel for bewinevn.com — pixel "Bewinevn".
+// fbevents.js is only downloaded after the page has finished loading (and the
+// browser is idle), so it never competes with the page's own content.
+// Events: PageView (every page), ViewContent (/products), AddToCart (buy-now
+// on /products), InitiateCheckout (/checkout), Purchase (order page, once).
+const PIXEL_ID = '1472396368352055';
+---
+
+<script is:inline define:vars={{ PIXEL_ID }}>
+  (function (w, d) {
+    if (w.__bewineMetaPixel) return;
+    w.__bewineMetaPixel = true;
+
+    // Standard fbq queue stub: calls are queued until fbevents.js arrives.
+    if (!w.fbq) {
+      var n = (w.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      });
+      if (!w._fbq) w._fbq = n;
+      n.push = n;
+      n.loaded = true;
+      n.version = '2.0';
+      n.queue = [];
+    }
+    w.fbq('init', PIXEL_ID);
+
+    function loadLib() {
+      var s = d.createElement('script');
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      d.head.appendChild(s);
+    }
+    function whenIdle(fn) {
+      'requestIdleCallback' in w ? w.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500);
+    }
+    if (d.readyState === 'complete') whenIdle(loadLib);
+    else w.addEventListener('load', function () { whenIdle(loadLib); });
+
+    var ATC_KEY = 'bewine_px_atc';
+    var path = function () { return w.location.pathname.replace(/^\/en(?=\/|$)/, '') || '/'; };
+    function store(get, key, val) {
+      try {
+        var s = w[get];
+        if (val === undefined) return s.getItem(key);
+        if (val === null) s.removeItem(key); else s.setItem(key, val);
+      } catch (e) { return null; }
+    }
+
+    // "Buy now" writes the cart and immediately leaves the page, so the
+    // AddToCart payload is kept in sessionStorage and sent on the next page.
+    w.addEventListener('bewine:cart-updated', function (e) {
+      var p = path();
+      if (p === '/cart' || p === '/checkout') return;
+      var lines = (e.detail && e.detail.lines) || [];
+      if (!lines.length) return;
+      var ids = [], qty = 0, value = 0;
+      lines.forEach(function (l) {
+        if (l.isGift) return;
+        ids.push(l.productId);
+        qty += l.quantity;
+        var unit = l.unitPriceOverrideVnd;
+        if (unit == null) {
+          var el = d.querySelector('[data-product-id="' + l.productId + '"][data-unit-price]');
+          unit = el ? parseInt(el.getAttribute('data-unit-price'), 10) || 0 : 0;
+        }
+        value += unit * l.quantity;
+      });
+      if (!ids.length) return;
+      store('sessionStorage', ATC_KEY, JSON.stringify({
+        content_ids: ids, content_type: 'product', num_items: qty, value: value, currency: 'VND'
+      }));
+    });
+
+    function onPage() {
+      w.fbq('track', 'PageView');
+      var p = path();
+
+      var atc = store('sessionStorage', ATC_KEY);
+      if (atc) {
+        store('sessionStorage', ATC_KEY, null);
+        try { w.fbq('track', 'AddToCart', JSON.parse(atc)); } catch (e) {}
+      }
+
+      if (p === '/products') {
+        var sel = d.querySelector('[data-wine-option][data-selected="true"]') || d.querySelector('[data-wine-option]');
+        if (sel && sel.getAttribute('data-product-id')) {
+          w.fbq('track', 'ViewContent', {
+            content_ids: [sel.getAttribute('data-product-id')],
+            content_name: sel.getAttribute('data-product-name') || undefined,
+            content_type: 'product',
+            value: parseInt(sel.getAttribute('data-unit-price'), 10) || 0,
+            currency: 'VND'
+          });
+        }
+      }
+
+      if (p === '/checkout') w.fbq('track', 'InitiateCheckout');
+
+      var buy = d.querySelector('[data-meta-purchase]');
+      if (buy) {
+        var ref = buy.getAttribute('data-reference');
+        var doneKey = 'bewine_px_purchase_' + ref;
+        // Only right after checkout, and only once per order on this device.
+        if (ref && !store('localStorage', doneKey) && /\/checkout/.test(d.referrer || '')) {
+          store('localStorage', doneKey, '1');
+          w.fbq('track', 'Purchase', {
+            content_ids: (buy.getAttribute('data-product-ids') || '').split(',').filter(Boolean),
+            content_type: 'product',
+            num_items: parseInt(buy.getAttribute('data-num-items'), 10) || 0,
+            value: parseInt(buy.getAttribute('data-value'), 10) || 0,
+            currency: 'VND'
+          }, { eventID: 'order-' + ref });
+        }
+      }
+    }
+    d.addEventListener('astro:page-load', onPage);
+  })(window, document);
+</script>
