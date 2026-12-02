@@ -71,6 +71,8 @@ const locale = lang === 'en' ? 'en' : 'vn';
 
         <p id="checkout-error" hidden class="text-sm text-[#A71E22] font-medium m-0">{t('checkout.error')}</p>
 
+        <p id="checkout-call-note" class="rounded bg-[#FBEFEF] border border-[#F2D4D5] px-4 py-3 text-sm text-[#86181b] font-medium m-0">📞 {t('checkout.callNote')}</p>
+
         <button
           type="submit"
           id="checkout-submit"
@@ -88,3 +90,29 @@ const locale = lang === 'en' ? 'en' : 'vn';
   window.__BEWINE_I18N__ = { submitting: submittingLabel, submit: submitLabel, gift: giftLabel };
 </script>
 <script src="../scripts/checkout-page.ts"></script>
+<script>
+  // Desktop only: line up the bottom edge of the call note with the bottom
+  // edge of the "Ghi chú" textarea in the left column.
+  const callNote = document.getElementById('checkout-call-note');
+  const noteField = document.querySelector<HTMLTextAreaElement>('#checkout-form textarea[name="note"]');
+  const desktop = window.matchMedia('(min-width: 768px)');
+  function alignCallNote() {
+    if (!callNote || !noteField) return;
+    callNote.style.marginTop = '';
+    noteField.style.height = '';
+    if (!desktop.matches) return;
+    const diff = noteField.getBoundingClientRect().bottom - callNote.getBoundingClientRect().bottom;
+    if (diff > 0) callNote.style.marginTop = `${diff}px`;
+    else if (diff < 0) noteField.style.height = `${noteField.offsetHeight - diff}px`;
+  }
+  const form = document.getElementById('checkout-form');
+  if (form) {
+    new MutationObserver((records) => {
+      if (records.every((r) => r.target === callNote || r.target === noteField)) return;
+      alignCallNote();
+    }).observe(form, { childList: true, subtree: true, attributes: true, characterData: true });
+  }
+  window.addEventListener('resize', alignCallNote);
+  document.fonts?.ready.then(alignCallNote);
+  alignCallNote();
+</script>
