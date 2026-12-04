@@ -67,7 +67,7 @@ export const languages = {
         'checkout.giftLabel': 'quà tặng',
         'checkout.codFeeNote': '*Với hình thức này, đơn hàng sẽ được cộng thêm 5.000đ phí cho đơn vị vận chuyển.',
         'checkout.codFeeLabel': 'Phí thu hộ (COD)',
-        'checkout.shipNote': '*Freeship từ 12 lon. Đơn dưới 12 lon chưa bao gồm phí vận chuyển.',
+        'checkout.shipNote': '*Giao hàng toàn quốc. Miễn phí vận chuyển (tối đa 50.000đ) với đơn từ 500.000đ.',
 
         'order.waitingTitle': 'Đang chờ thanh toán',
         'order.waitingDesc': 'Quét mã QR bên dưới bằng app ngân hàng để chuyển khoản. Đơn hàng sẽ tự động xác nhận khi chúng mình nhận được tiền.',
@@ -89,7 +89,7 @@ export const languages = {
       'winelist.inStock': 'best seller',
       'winelist.hsdLabel': 'Best before:',
       'winelist.hsdText': '6 months from production date (printed on the bottom of the can)',
-      'winelist.nationwideShipping': '*Nationwide delivery. Free shipping from 12 cans; orders under 12 cans do not include shipping fees.',
+      'winelist.nationwideShipping': '*Nationwide delivery. Free shipping (up to 50,000đ) on orders from 500,000đ.',
       'wheretofind.nav': 'order now',
       'nav.orderNow': 'order now',
       'nav.about': 'about',
@@ -143,7 +143,7 @@ export const languages = {
       'checkout.giftLabel': 'gift',
       'checkout.codFeeNote': '*With this method, an extra 5,000đ carrier fee is added to your order.',
       'checkout.codFeeLabel': 'COD fee',
-      'checkout.shipNote': '*Free shipping from 12 cans. Orders under 12 cans do not include the delivery fee.',
+      'checkout.shipNote': '*Nationwide delivery. Free shipping (up to 50,000đ) on orders from 500,000đ.',
 
       'order.waitingTitle': 'Waiting for payment',
       'order.waitingDesc': 'Scan the QR code below with your banking app to transfer. Your order will confirm automatically once we receive the payment.',
