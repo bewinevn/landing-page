@@ -13,7 +13,7 @@ export const languages = {
         'winelist.inStock': 'best seller',
         'winelist.hsdLabel': 'HSD:',
         'winelist.hsdText': '6 tháng kể từ NSX (được in dưới đáy lon)',
-        'winelist.nationwideShipping': '*Giao hàng toàn quốc. Freeship từ 12 lon, đơn dưới 12 lon chưa bao gồm phí vận chuyển.',
+        'winelist.nationwideShipping': '*Giao hàng toàn quốc. Miễn phí vận chuyển (tối đa 50.000đ) với đơn từ 500.000đ.',
         'wheretofind.nav':'đặt mua ngay thôi',
         'nav.orderNow': 'đặt mua ngay',
         'nav.about': 'giới thiệu',
