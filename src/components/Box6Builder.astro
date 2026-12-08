@@ -1,0 +1,280 @@
+---
+// "Tự xếp hộp 6 lon": drag (or tap) cans into a 6-slot box, then buy the box.
+// Settings and copy live in src/config/box6.ts; the behaviour is in
+// src/scripts/box6-builder.ts. Only adds a section — nothing else on the
+// page changes.
+import type { Product } from '../modules/products/domain/product.types';
+import { getLangFromUrl } from 'src/i18n/utils';
+import { BOX6_ENABLED, BOX6_SLOTS, BOX6_DISCOUNT_PERCENT, box6CanPriceVnd, box6Text } from 'src/config/box6';
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const tx = box6Text(lang);
+const wines = products.filter((p) => p.imageUrl);
+const fill = (s: string, n: number | string) => s.replace('{n}', String(n)).replace('{pct}', String(BOX6_DISCOUNT_PERCENT));
+const i18n = JSON.stringify({
+  count: tx.count,
+  full: tx.full,
+  needMore: tx.needMore,
+});
+---
+
+{BOX6_ENABLED && wines.length > 0 && (
+  <section id="hop-6-lon" class="box6 w-full mx-auto px-5 md:px-[120px] pb-16 max-w-[1100px]" data-box6 data-i18n={i18n} data-slots={BOX6_SLOTS}>
+    <div class="border-t border-[#e5e1da] pt-12">
+      <p class="m-0 text-xs font-mono uppercase tracking-widest text-[#A71E22]">{tx.eyebrow}</p>
+      <h2 class="m-0 mt-1 text-2xl md:text-3xl font-bold text-[#86181b] capitalize">{tx.title}</h2>
+      <p class="m-0 mt-2 text-sm text-[#666]">{fill(tx.subtitle, 0)}</p>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px] gap-6 md:gap-x-8 items-start">
+        <!-- cans to pick from -->
+          <div class="grid grid-cols-4 md:grid-cols-2 gap-2 md:col-start-2 md:row-start-1">
+            {wines.map((p) => (
+              <button
+                type="button"
+                class="box6-can"
+                data-box6-can
+                data-product-id={p.id}
+                data-name={p.name}
+                data-image={p.imageUrl}
+                data-price={p.effectivePriceVnd}
+                data-box-price={box6CanPriceVnd(p.effectivePriceVnd)}
+                data-available={p.availableQty}
+                disabled={p.availableQty <= 0}
+              >
+                <img src={p.imageUrl} alt="" draggable="false" class="box6-can-img" />
+                <span class="box6-can-name">{p.name}</span>
+                {p.availableQty <= 0 && <span class="box6-can-out">{tx.soldOut}</span>}
+              </button>
+            ))}
+          </div>
+
+          <!-- the box -->
+        <div class="md:col-start-1 md:row-start-1 md:row-span-2">
+          <div class="box6-box" data-box6-box>
+            <div class="box6-grid">
+              {Array.from({ length: BOX6_SLOTS }).map((_, i) => (
+                <button type="button" class="box6-slot" data-box6-slot={i} aria-label={`slot ${i + 1}`} disabled>
+                  <span class="box6-slot-hint" aria-hidden="true">{i + 1}</span>
+                </button>
+              ))}
+            </div>
+            <p class="box6-rim" aria-hidden="true">be—wine · rượu vang thủ công</p>
+            <div class="box6-drop" aria-hidden="true">{tx.dropHere}</div>
+          </div>
+          <p class="m-0 mt-3 text-xs text-[#666]">{tx.tapToRemove}</p>
+        </div>
+
+          <!-- summary -->
+          <div class="rounded-lg bg-[#EFEDE9] p-4 flex flex-col gap-3 md:col-start-2 md:row-start-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="m-0 font-bold text-[#86181b]" data-box6-count>{fill(tx.count, 0)}</p>
+              <button type="button" class="text-sm text-[#666] underline disabled:opacity-40" data-box6-reset disabled>{tx.reset}</button>
+            </div>
+            <div class="box6-progress" aria-hidden="true"><span data-box6-bar></span></div>
+            <p class="m-0 text-xl font-bold text-[#A71E22]">
+              <span data-box6-total>0</span> ₫
+              <s class="ml-1 text-sm font-normal text-[#999]" data-box6-old hidden></s>
+            </p>
+            <button
+              type="button"
+              data-box6-buy
+              disabled
+              class="w-full inline-flex items-center justify-center rounded-full bg-[#A71E22] text-white font-sans font-bold text-base px-6 py-3 hover:brightness-110 transition disabled:bg-[#ccc] disabled:cursor-not-allowed"
+            >
+              <span data-box6-buy-label data-label={tx.buy}>{fill(tx.needMore, BOX6_SLOTS)}</span>
+            </button>
+          </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .box6-box {
+    position: relative;
+    padding: 18px 18px 30px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #d2ab7f 0%, #c49a6c 100%);
+    box-shadow: 0 18px 36px -14px rgba(60, 35, 20, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease;
+    width: 100%;
+    max-width: 560px;
+  }
+  .box6-box[data-over='true'] {
+    transform: scale(1.015);
+  }
+  .box6-box[data-full='true'] {
+    animation: box6-pop 0.5s ease;
+  }
+  @keyframes box6-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.03) rotate(-0.6deg); }
+    70% { transform: scale(0.995) rotate(0.3deg); }
+    100% { transform: scale(1); }
+  }
+  .box6-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #d9b98f; /* divider cardboard */
+    box-shadow: inset 0 8px 14px -6px rgba(40, 25, 12, 0.6), inset 6px 0 10px -6px rgba(40, 25, 12, 0.5);
+  }
+  .box6-slot {
+    position: relative;
+    aspect-ratio: 2.15 / 1;
+    border: 0;
+    padding: 0;
+    border-radius: 3px;
+    background: #6c4a2c;
+    box-shadow: inset 0 6px 10px -4px rgba(0, 0, 0, 0.55);
+    overflow: visible;
+    cursor: default;
+  }
+  .box6-slot:not(:disabled) {
+    cursor: pointer;
+  }
+  .box6-slot-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.25);
+  }
+  .box6-slot[data-next='true'] {
+    outline: 2px dashed rgba(255, 255, 255, 0.55);
+    outline-offset: -5px;
+  }
+  /* A can lying in a slot: the square product photo, turned on its side. */
+  .box6-slot :global(.box6-lying) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 123%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    pointer-events: none;
+    filter: drop-shadow(0 5px 4px rgba(20, 10, 4, 0.55));
+  }
+  .box6-rim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 7px;
+    margin: 0;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(90, 55, 28, 0.85);
+  }
+  .box6-drop {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    border: 3px dashed #A71E22;
+    background: rgba(167, 30, 34, 0.08);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #A71E22;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .box6-box[data-dragging='true'] .box6-drop {
+    opacity: 0.6;
+  }
+  .box6-box[data-over='true'] .box6-drop {
+    opacity: 1;
+  }
+  .box6-can {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px 8px;
+    border: 2px solid #e5e1da;
+    border-radius: 10px;
+    background: #fff;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .box6-can:hover:not(:disabled) {
+    border-color: #A71E22;
+    transform: translateY(-2px);
+  }
+  .box6-can:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .box6-can[data-picked='true'] {
+    opacity: 0.35;
+  }
+  .box6-can-img {
+    width: 100%;
+    max-width: 120px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    pointer-events: none;
+    transform: scale(1.25);
+  }
+  .box6-can-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: capitalize;
+    color: #333;
+  }
+  .box6-can-out {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #A71E22;
+  }
+  .box6-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #ddd6cb;
+    overflow: hidden;
+  }
+  .box6-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #A71E22;
+    transition: width 0.35s ease;
+  }
+  :global(.box6-ghost) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    pointer-events: none;
+    transform-origin: center;
+    filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.3));
+    will-change: transform;
+  }
+</style>

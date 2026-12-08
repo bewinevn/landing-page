@@ -5,6 +5,7 @@ import { getLangFromUrl, useTranslations } from 'src/i18n/utils';
 import { listProducts } from '../../modules/products';
 import zaloLogo from '../../assets/zalo-combined.webp';
 import BlackFridayComboPicker from '../../components/BlackFridayComboPicker.astro';
+import Box6Builder from '../../components/Box6Builder.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -167,7 +168,9 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
       </div>
     </div>
   </div>
+  <Box6Builder products={products} />
 </Layout>
 
 <script src="../../scripts/product-configurator.ts"></script>
 <script src="../../scripts/black-friday-combo-picker.ts"></script>
+<script src="../../scripts/box6-builder.ts"></script>
