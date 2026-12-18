@@ -101,6 +101,36 @@ function init() {
 
   comboBtns.forEach((btn) => btn.addEventListener("click", () => selectCombo(btn)));
 
+  // Mua lẻ Petite Sirah / Cabernet Sauvignon 6 / 12 / 24 lon: cũng giảm 10% (45k/lon).
+  const singleSlugs: string[] = JSON.parse(optionsWrap.dataset.singleSlugs ?? "[]");
+  const singleQtys: number[] = JSON.parse(optionsWrap.dataset.singleQtys ?? "[]");
+  const singleUnitPrice = parseInt(optionsWrap.dataset.singleUnitPrice ?? "0", 10);
+  const qtyOptions = document.querySelectorAll<HTMLButtonElement>("[data-qty-option]");
+
+  function singleDiscount(): { wine: HTMLButtonElement; qty: number; listPrice: number } | null {
+    if (selected || !singleUnitPrice) return null;
+    const wine = Array.from(wineOptions).find((b) => b.dataset.selected === "true");
+    const qtyBtn = Array.from(qtyOptions).find((b) => b.dataset.selected === "true");
+    if (!wine || !qtyBtn || wine.disabled || qtyBtn.disabled) return null;
+    const qty = parseInt(qtyBtn.dataset.qty ?? "0", 10);
+    const listPrice = parseInt(wine.dataset.unitPrice ?? "0", 10);
+    if (!singleSlugs.includes(wine.dataset.productSlug ?? "") || !singleQtys.includes(qty)) return null;
+    if (singleUnitPrice >= listPrice) return null;
+    return { wine, qty, listPrice };
+  }
+
+  // Chạy sau khi bộ chọn lẻ đã vẽ tổng tiền, rồi ghi đè bằng giá đã giảm.
+  function renderSingle() {
+    const d = singleDiscount();
+    if (!d) return;
+    totalEl!.innerHTML =
+      `${formatVnd(singleUnitPrice * d.qty)} ₫ ` +
+      `<s class="ml-1 text-base font-normal text-[#999]">${formatVnd(d.listPrice * d.qty)} ₫</s> ` +
+      `<span class="ml-1 text-sm">-10%</span>`;
+  }
+  wineOptions.forEach((btn) => btn.addEventListener("click", () => setTimeout(renderSingle, 0)));
+  qtyOptions.forEach((btn) => btn.addEventListener("click", () => setTimeout(renderSingle, 0)));
+
   // Bấm một loại vang lẻ: trả quyền cho bộ chọn cũ, nó tự vẽ lại ảnh, giá, số lượng.
   wineOptions.forEach((btn) => btn.addEventListener("click", leaveCombo, { capture: true }));
 
@@ -116,7 +146,14 @@ function init() {
   checkoutBtn.addEventListener(
     "click",
     (event) => {
-      if (!selected) return;
+      if (!selected) {
+        const d = singleDiscount();
+        if (!d || checkoutBtn.disabled) return;
+        event.stopImmediatePropagation();
+        setCart([{ productId: d.wine.dataset.productId!, quantity: d.qty, unitPriceOverrideVnd: singleUnitPrice }]);
+        window.location.href = "/checkout";
+        return;
+      }
       event.stopImmediatePropagation();
       const lines: ComboLine[] = JSON.parse(selected.dataset.lines ?? "[]");
       if (selectedQty < 1 || selectedQty > maxCombos() || lines.length === 0) return;
@@ -133,7 +170,7 @@ function init() {
 
   // Bộ chọn lẻ vẽ lại tổng tiền ở astro:page-load; đặt lại tổng của combo.
   document.addEventListener("astro:page-load", () => {
-    if (selected) setTimeout(render, 0);
+    setTimeout(() => (selected ? render() : renderSingle()), 0);
   });
 
   // Link sẵn tới combo: /products?combo=mix-vang-do (hoặc petite-sirah, cabernet-sauvignon).

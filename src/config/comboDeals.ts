@@ -57,6 +57,12 @@ export const COMBO_DEALS: ComboDeal[] = [
   },
 ];
 
+// Mua lẻ Petite Sirah hoặc Cabernet Sauvignon với số lượng 6 / 12 / 24 lon trong đợt này cũng
+// được giảm 10%: 45k/lon thay vì 50k (6 lon = 270k, 12 = 540k, 24 = 1.080k).
+export const SINGLE_DISCOUNT_SLUGS = ['petite-sirah', 'cabernet-sauvignon'];
+export const SINGLE_DISCOUNT_QTYS = [6, 12, 24];
+export const SINGLE_DISCOUNT_UNIT_PRICE_VND = 45_000;
+
 export const COMBO_DEALS_TEXT = {
   vn: {
     label: 'combo ưu đãi',
