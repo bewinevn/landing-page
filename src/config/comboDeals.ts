@@ -29,28 +29,28 @@ export interface ComboDeal {
 export const COMBO_DEALS: ComboDeal[] = [
   {
     key: 'mix-vang-do',
-    name: { vn: 'combo mix vang đỏ', en: 'red wine mix combo' },
+    name: { vn: 'Combo Mix Vang Đỏ', en: 'Red Wine Mix Combo' },
     image: '/images/products/combo-mix-vang-do.jpg',
     contents: {
-      vn: 'Mỗi combo: 2 Petite Sirah + 2 Cabernet Sauvignon + 2 Zinfandel.',
-      en: 'Each combo: 2 Petite Sirah + 2 Cabernet Sauvignon + 2 Zinfandel.',
+      vn: 'Mỗi combo: 2 Merlot + 2 Cabernet Sauvignon + 2 Petite Sirah.',
+      en: 'Each combo: 2 Merlot + 2 Cabernet Sauvignon + 2 Petite Sirah.',
     },
     lines: [
-      { slug: 'petite-sirah', cans: 2, unitPriceVnd: 45_000 },
+      { slug: 'merlot', cans: 2, unitPriceVnd: 45_000 },
       { slug: 'cabernet-sauvignon', cans: 2, unitPriceVnd: 45_000 },
-      { slug: 'zinfandel', cans: 2, unitPriceVnd: 45_000 },
+      { slug: 'petite-sirah', cans: 2, unitPriceVnd: 45_000 },
     ],
   },
   {
     key: 'petite-sirah',
-    name: { vn: 'combo petite sirah', en: 'petite sirah combo' },
+    name: { vn: 'Combo Petite Sirah', en: 'Petite Sirah Combo' },
     image: '/images/products/combo-petite-sirah.jpg',
     contents: { vn: 'Mỗi combo: 6 lon Petite Sirah.', en: 'Each combo: 6 cans of Petite Sirah.' },
     lines: [{ slug: 'petite-sirah', cans: 6, unitPriceVnd: 45_000 }],
   },
   {
     key: 'cabernet-sauvignon',
-    name: { vn: 'combo cabernet sauvignon', en: 'cabernet sauvignon combo' },
+    name: { vn: 'Combo Cabernet Sauvignon', en: 'Cabernet Sauvignon Combo' },
     image: '/images/products/combo-cabernet-sauvignon.jpg',
     contents: { vn: 'Mỗi combo: 6 lon Cabernet Sauvignon.', en: 'Each combo: 6 cans of Cabernet Sauvignon.' },
     lines: [{ slug: 'cabernet-sauvignon', cans: 6, unitPriceVnd: 45_000 }],
@@ -69,13 +69,13 @@ export const COMBO_DEALS_TEXT = {
     unitSuffix: '/ combo',
     comboUnit: 'combo',
     freeShip: 'freeship',
-    note: 'Ưu đãi 18-19/12: 300k > 270k mỗi combo 6 lon. Không áp dụng cho Merlot.',
+    note: 'Ưu đãi 18-19/12: 300k > 270k mỗi combo 6 lon.',
   },
   en: {
     label: 'discount combo',
     unitSuffix: '/ combo',
     comboUnit: 'combo',
     freeShip: 'free shipping',
-    note: '18-19/12 offer: 300k > 270k per 6-can combo. Not valid for Merlot.',
+    note: '18-19/12 offer: 300k > 270k per 6-can combo.',
   },
 };
