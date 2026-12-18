@@ -5,6 +5,7 @@ import { getLangFromUrl, useTranslations } from 'src/i18n/utils';
 import { listProducts } from '../../modules/products';
 import zaloLogo from '../../assets/zalo-combined.webp';
 import BlackFridayComboPicker from '../../components/BlackFridayComboPicker.astro';
+import ComboDeals from '../../components/ComboDeals.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -61,6 +62,7 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
           <p class="m-0 mt-2 text-xl font-bold text-[#A71E22]">
             <span id="configurator-unit-price">{(defaultProduct?.effectivePriceVnd ?? 0).toLocaleString('vi-VN')}</span> ₫
             <span id="configurator-unit-suffix" class="text-sm font-normal text-[#666]">{t('product.perCan')}</span>
+            <ComboDeals products={products} part="old-price" />
           </p>
         </div>
 
@@ -107,10 +109,13 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
           </div>
         </div>
 
+        <ComboDeals products={products} part="options" />
+
         <div>
           <p class="m-0 mb-2 text-sm text-[#666]">{t('product.packageLabel')}</p>
 
           <BlackFridayComboPicker products={products} part="quantity" />
+          <ComboDeals products={products} part="quantity" />
 
           <div id="can-qty-section" class="grid grid-cols-4 gap-2">
             {QUANTITY_TIERS.map((qty, i) => (
@@ -171,3 +176,4 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
 
 <script src="../../scripts/product-configurator.ts"></script>
 <script src="../../scripts/black-friday-combo-picker.ts"></script>
+<script src="../../scripts/combo-deals.ts"></script>
