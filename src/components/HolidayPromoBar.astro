@@ -1,5 +1,5 @@
 ---
-// Thanh thông báo ưu đãi 18-19/12: nền kem, chữ đỏ (giống ô "thời gian áp dụng" trên banner), chạy ngang.
+// Thanh thông báo ưu đãi 18-19/12: nền trắng, chữ đỏ, điểm Noel (cây thông / bông tuyết), chạy ngang.
 import { getLangFromUrl } from 'src/i18n/utils';
 import { HOLIDAY_PROMO_END, HOLIDAY_PROMO_LINK, holidayPromoText } from 'src/config/holidayPromo';
 
@@ -11,10 +11,10 @@ const label = parts.join(' · ');
 <a href={HOLIDAY_PROMO_LINK} class="hp-bar block uppercase font-sans font-medium overflow-hidden select-none" aria-label={label} data-promo-end={HOLIDAY_PROMO_END}>
   <div class="hp-bar-track flex items-center whitespace-nowrap py-2.5" aria-hidden="true">
     {Array.from({ length: 4 }).map(() =>
-      parts.map((part) => (
-        <span class="inline-flex items-center pl-8 text-sm md:text-base">
+      parts.map((part, i) => (
+        <span class="inline-flex items-center pl-6 text-sm md:text-base">
           {part}
-          <span class="ml-8 opacity-60">✦</span>
+          <span class="hp-bar-icon ml-6">{i % 2 === 0 ? '🎄' : '❄️'}</span>
         </span>
       ))
     )}
@@ -30,8 +30,14 @@ const label = parts.join(' · ');
 
 <style>
   .hp-bar {
-    background-color: #efede8;
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(167, 31, 35, 0.15);
     color: #a71f23;
+  }
+
+  .hp-bar-icon {
+    font-size: 1.05em;
+    line-height: 1;
   }
 
   .hp-bar-track {
