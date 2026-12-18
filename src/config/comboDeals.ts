@@ -30,7 +30,7 @@ export const COMBO_DEALS: ComboDeal[] = [
   {
     key: 'mix-vang-do',
     name: { vn: 'Combo Mix Vang Đỏ', en: 'Red Wine Mix Combo' },
-    image: '/images/products/combo-mix-vang-do.jpg',
+    image: '/images/products/combo-mix-vang-do-v2.jpg',
     contents: {
       vn: 'Mỗi combo: 2 Merlot + 2 Cabernet Sauvignon + 2 Petite Sirah.',
       en: 'Each combo: 2 Merlot + 2 Cabernet Sauvignon + 2 Petite Sirah.',
