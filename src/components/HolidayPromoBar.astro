@@ -1,0 +1,55 @@
+---
+// Thanh thông báo ưu đãi 18-19/12: nền kem, chữ đỏ (giống ô "thời gian áp dụng" trên banner), chạy ngang.
+import { getLangFromUrl } from 'src/i18n/utils';
+import { HOLIDAY_PROMO_END, HOLIDAY_PROMO_LINK, holidayPromoText } from 'src/config/holidayPromo';
+
+const lang = getLangFromUrl(Astro.url);
+const parts = holidayPromoText(lang).bar;
+const label = parts.join(' · ');
+---
+
+<a href={HOLIDAY_PROMO_LINK} class="hp-bar block uppercase font-sans font-medium overflow-hidden select-none" aria-label={label} data-promo-end={HOLIDAY_PROMO_END}>
+  <div class="hp-bar-track flex items-center whitespace-nowrap py-2.5" aria-hidden="true">
+    {Array.from({ length: 4 }).map(() =>
+      parts.map((part) => (
+        <span class="inline-flex items-center pl-8 text-sm md:text-base">
+          {part}
+          <span class="ml-8 opacity-60">✦</span>
+        </span>
+      ))
+    )}
+  </div>
+</a>
+
+<script is:inline>
+  // Trang có thể bị cache: tự gỡ thanh khi đã hết hạn ưu đãi.
+  document.querySelectorAll('.hp-bar[data-promo-end]').forEach((el) => {
+    if (Date.now() >= Date.parse(el.dataset.promoEnd)) el.remove();
+  });
+</script>
+
+<style>
+  .hp-bar {
+    background-color: #efede8;
+    color: #a71f23;
+  }
+
+  .hp-bar-track {
+    width: max-content;
+    animation: hp-bar-scroll 40s linear infinite;
+  }
+
+  @keyframes hp-bar-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .hp-bar:hover .hp-bar-track,
+  .hp-bar:focus-visible .hp-bar-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hp-bar-track { animation: none; }
+  }
+</style>
