@@ -1,0 +1,135 @@
+---
+// Mục "Combo ưu đãi" trên /products (18-19/12). Ba phần, đặt vào trang ở ba chỗ:
+//  - part="options": nhãn "combo ưu đãi" + các nút combo, ngay dưới hàng "loại rượu"
+//  - part="quantity": hàng 1/2/3/4 combo (thay hàng số lon khi đang chọn combo)
+//  - part="old-price": giá gốc gạch ngang cạnh giá combo
+// src/scripts/combo-deals.ts nối chúng vào bộ chọn sẵn có, không đổi cách mua lẻ.
+import type { Product } from '../modules/products/domain/product.types';
+import { getLangFromUrl } from 'src/i18n/utils';
+import {
+  COMBO_DEALS,
+  COMBO_DEALS_END,
+  COMBO_DEALS_TEXT,
+  COMBO_DEAL_PRICE_VND,
+  COMBO_DEAL_OLD_PRICE_VND,
+  COMBO_DEAL_QTY_OPTIONS,
+  COMBO_DEAL_FREESHIP_FROM,
+  SINGLE_DISCOUNT_SLUGS,
+  SINGLE_DISCOUNT_QTYS,
+  SINGLE_DISCOUNT_UNIT_PRICE_VND,
+  isComboDealsActive,
+} from 'src/config/comboDeals';
+
+interface Props {
+  products: Product[];
+  part: 'options' | 'quantity' | 'old-price';
+}
+
+const { products, part } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const loc = lang === 'en' ? 'en' : 'vn';
+const text = COMBO_DEALS_TEXT[loc];
+const active = isComboDealsActive();
+const maxQty = Math.max(...COMBO_DEAL_QTY_OPTIONS);
+
+const combos = COMBO_DEALS.map((c) => {
+  const lines = c.lines.map((l) => ({ ...l, product: products.find((p) => p.slug === l.slug) }));
+  const ready = lines.every((l) => l.product);
+  // Số combo tồn kho đủ cho (cộng dồn khi một loại vang có ở nhiều dòng).
+  const maxCombos = ready
+    ? Math.min(
+        maxQty,
+        ...lines.map((l) => {
+          const cansPerCombo = lines.filter((x) => x.slug === l.slug).reduce((s, x) => s + x.cans, 0);
+          return Math.floor((l.product!.availableQty ?? 0) / cansPerCombo);
+        }),
+      )
+    : 0;
+  return {
+    key: c.key,
+    name: c.name[loc],
+    image: c.image,
+    contents: c.contents[loc],
+    ready,
+    maxCombos,
+    linesJson: JSON.stringify(
+      lines.filter((l) => l.product).map((l) => ({ productId: l.product!.id, cans: l.cans, unitPriceVnd: l.unitPriceVnd })),
+    ),
+  };
+}).filter((c) => c.ready);
+const show = active && combos.length > 0;
+---
+
+{show && part === 'options' && (
+  <div
+    id="combo-deals-options"
+    data-promo-end={COMBO_DEALS_END}
+    data-single-slugs={JSON.stringify(SINGLE_DISCOUNT_SLUGS)}
+    data-single-qtys={JSON.stringify(SINGLE_DISCOUNT_QTYS)}
+    data-single-unit-price={SINGLE_DISCOUNT_UNIT_PRICE_VND}
+  >
+    <p class="m-0 mb-2 text-sm text-[#A71E22] font-bold">{text.label}</p>
+    <div class="flex flex-wrap gap-2">
+      {combos.map((c) => (
+        <button
+          type="button"
+          data-combo-deal
+          data-combo-key={c.key}
+          data-product-name={c.name}
+          data-product-image={c.image}
+          data-unit-price={COMBO_DEAL_PRICE_VND}
+          data-available-qty={c.maxCombos}
+          data-unit-suffix={text.unitSuffix}
+          data-contents={c.contents}
+          data-lines={c.linesJson}
+          disabled={c.maxCombos <= 0}
+          data-selected="false"
+          class="px-4 py-2 rounded-full border-2 border-[#A71E22] text-[#A71E22] font-sans font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed data-[selected=true]:bg-[#A71E22] data-[selected=true]:text-white"
+        >
+          {c.name}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
+{show && part === 'old-price' && (
+  <s id="combo-deal-old-price" hidden class="ml-2 text-base font-normal text-[#999]">
+    {COMBO_DEAL_OLD_PRICE_VND.toLocaleString('vi-VN')} ₫
+  </s>
+)}
+
+{show && part === 'quantity' && (
+  <div id="combo-deal-qty-section" hidden>
+    <div class="grid grid-cols-4 gap-2">
+      {COMBO_DEAL_QTY_OPTIONS.map((qty, i) => (
+        <button
+          type="button"
+          data-combo-deal-qty
+          data-qty={qty}
+          data-selected={i === 0 ? 'true' : 'false'}
+          class="px-2 py-2 rounded-full border-2 border-[#d1d5db] font-sans font-bold text-sm text-center disabled:opacity-50 disabled:cursor-not-allowed data-[selected=true]:border-[#A71E22] data-[selected=true]:text-[#A71E22]"
+        >
+          {`${qty} ${text.comboUnit}`}
+        </button>
+      ))}
+      {COMBO_DEAL_QTY_OPTIONS.map((qty) => (
+        qty >= COMBO_DEAL_FREESHIP_FROM ? (
+          <p class="m-0 flex flex-wrap items-center justify-center gap-x-1 font-sans font-bold text-xs text-[#3CAA44]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true">
+              <path d="M1 3h15v13H1z" />
+              <path d="M16 8h4l3 3v5h-7z" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            {text.freeShip}
+          </p>
+        ) : (
+          <span aria-hidden="true"></span>
+        )
+      ))}
+    </div>
+    <p id="combo-deal-contents" class="m-0 mt-3 text-sm text-[#666]"></p>
+    <p class="m-0 mt-1 text-xs text-[#999]">{text.note}</p>
+  </div>
+)}
