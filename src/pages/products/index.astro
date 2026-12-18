@@ -66,6 +66,8 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
           </p>
         </div>
 
+        <ComboDeals products={products} part="options" />
+
         <div>
           <p class="m-0 mb-2 text-sm text-[#666]">{t('product.wineType')}</p>
           <div class="flex flex-wrap gap-2">
@@ -108,8 +110,6 @@ const QUANTITY_TIERS = [3, 6, 12, 24];
             ))}
           </div>
         </div>
-
-        <ComboDeals products={products} part="options" />
 
         <div>
           <p class="m-0 mb-2 text-sm text-[#666]">{t('product.packageLabel')}</p>
