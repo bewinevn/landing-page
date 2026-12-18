@@ -15,7 +15,7 @@ const text = holidayPromoText(lang);
         </button>
 
         <a href={HOLIDAY_PROMO_LINK} class="block">
-            <Image src={coverImg} alt={text.popupAlt} class="block w-full h-auto" widths={[480, 800]} sizes="(min-width: 768px) 480px, 90vw" loading="eager" />
+            <Image src={coverImg} alt={text.popupAlt} class="block w-full h-auto" widths={[480, 800, 1080]} sizes="(min-width: 768px) 480px, 90vw" loading="eager" />
         </a>
     </div>
 </dialog>
@@ -49,9 +49,9 @@ const text = holidayPromoText(lang);
 </script>
 
 <style>
-    /* Ảnh dọc 2:3, giới hạn theo cả chiều ngang và chiều cao màn hình. */
+    /* Ảnh dọc 4:5, giới hạn theo cả chiều ngang và chiều cao màn hình. */
     .hp-popup {
-        width: min(90vw, 480px, calc(88vh * 2 / 3));
+        width: min(90vw, 480px, calc(88vh * 4 / 5));
         max-width: none;
     }
 </style>
