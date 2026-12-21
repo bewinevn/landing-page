@@ -1,0 +1,57 @@
+---
+// Popup ưu đãi Noel 23-25/12 với ảnh banner. Bấm vào ảnh sẽ sang trang sản phẩm.
+import { Image } from "astro:assets";
+import { getLangFromUrl } from 'src/i18n/utils';
+import { NOEL_PROMO_END, NOEL_PROMO_LINK, noelPromoText } from 'src/config/noelPromo';
+import coverImg from '../assets/noel-promo-2312.jpg';
+
+const lang = getLangFromUrl(Astro.url);
+const text = noelPromoText(lang);
+---
+<dialog id="noel-popup" class="noel-popup rounded-2xl backdrop:bg-black/50 backdrop:backdrop-blur-md p-0 border-0" data-promo-end={NOEL_PROMO_END}>
+    <div class="relative rounded-2xl overflow-hidden">
+        <button type="button" id="noel-popup-close" aria-label={text.close} class="absolute top-2 right-2 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-black/40 text-white text-lg hover:bg-black/60 focus:outline-none">
+            &times;
+        </button>
+
+        <a href={NOEL_PROMO_LINK} class="block">
+            <Image src={coverImg} alt={text.popupAlt} class="block w-full h-auto" widths={[480, 800, 1080]} sizes="(min-width: 768px) 480px, 90vw" loading="eager" />
+        </a>
+    </div>
+</dialog>
+
+<script is:inline>
+    (function () {
+        const dialog = document.querySelector("#noel-popup");
+        if (!dialog) return;
+        // Trang có thể bị cache: không mở popup khi đã hết hạn ưu đãi.
+        if (Date.now() >= Date.parse(dialog.dataset.promoEnd)) return;
+
+        window.addEventListener("load", () => {
+            if (!dialog.open) setTimeout(() => dialog.showModal(), 800);
+        });
+
+        document.querySelector("#noel-popup-close")?.addEventListener("click", (event) => {
+            event.preventDefault();
+            dialog.close();
+        });
+
+        dialog.addEventListener("click", (event) => {
+            const rect = dialog.getBoundingClientRect();
+            const clickedOutside =
+                event.clientY < rect.top ||
+                event.clientY > rect.top + rect.height ||
+                event.clientX < rect.left ||
+                event.clientX > rect.left + rect.width;
+            if (clickedOutside) dialog.close();
+        });
+    })();
+</script>
+
+<style>
+    /* Ảnh dọc 4:5, giới hạn theo cả chiều ngang và chiều cao màn hình. */
+    .noel-popup {
+        width: min(90vw, 480px, calc(88vh * 4 / 5));
+        max-width: none;
+    }
+</style>

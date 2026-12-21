@@ -7,8 +7,6 @@
 import type { Product } from '../modules/products/domain/product.types';
 import { getLangFromUrl } from 'src/i18n/utils';
 import {
-  COMBO_DEALS,
-  COMBO_DEALS_END,
   COMBO_DEALS_TEXT,
   COMBO_DEAL_PRICE_VND,
   COMBO_DEAL_OLD_PRICE_VND,
@@ -17,7 +15,7 @@ import {
   SINGLE_DISCOUNT_SLUGS,
   SINGLE_DISCOUNT_QTYS,
   SINGLE_DISCOUNT_UNIT_PRICE_VND,
-  isComboDealsActive,
+  activeComboCampaign,
 } from 'src/config/comboDeals';
 
 interface Props {
@@ -29,10 +27,11 @@ const { products, part } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const loc = lang === 'en' ? 'en' : 'vn';
 const text = COMBO_DEALS_TEXT[loc];
-const active = isComboDealsActive();
+const campaign = activeComboCampaign();
+const active = campaign !== null;
 const maxQty = Math.max(...COMBO_DEAL_QTY_OPTIONS);
 
-const combos = COMBO_DEALS.map((c) => {
+const combos = (campaign?.combos ?? []).map((c) => {
   const lines = c.lines.map((l) => ({ ...l, product: products.find((p) => p.slug === l.slug) }));
   const ready = lines.every((l) => l.product);
   // Số combo tồn kho đủ cho (cộng dồn khi một loại vang có ở nhiều dòng).
@@ -63,8 +62,8 @@ const show = active && combos.length > 0;
 {show && part === 'options' && (
   <div
     id="combo-deals-options"
-    data-promo-end={COMBO_DEALS_END}
-    data-single-slugs={JSON.stringify(SINGLE_DISCOUNT_SLUGS)}
+    data-promo-end={campaign?.end}
+    data-single-slugs={JSON.stringify(campaign?.singleDiscount ? SINGLE_DISCOUNT_SLUGS : [])}
     data-single-qtys={JSON.stringify(SINGLE_DISCOUNT_QTYS)}
     data-single-unit-price={SINGLE_DISCOUNT_UNIT_PRICE_VND}
   >
@@ -130,6 +129,6 @@ const show = active && combos.length > 0;
       ))}
     </div>
     <p id="combo-deal-contents" class="m-0 mt-3 text-sm text-[#666]"></p>
-    <p class="m-0 mt-1 text-xs text-[#999]">{text.note}</p>
+    <p class="m-0 mt-1 text-xs text-[#999]">{campaign?.note[loc]}</p>
   </div>
 )}
