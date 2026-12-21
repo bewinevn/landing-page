@@ -63,6 +63,74 @@ export const SINGLE_DISCOUNT_SLUGS = ['petite-sirah', 'cabernet-sauvignon'];
 export const SINGLE_DISCOUNT_QTYS = [6, 12, 24];
 export const SINGLE_DISCOUNT_UNIT_PRICE_VND = 45_000;
 
+// Các đợt combo theo thời gian (giờ Việt Nam). Mục "Combo ưu đãi" hiện combo của
+// đợt đang chạy; ngoài các đợt thì ẩn. Thêm đợt mới = thêm một phần tử vào đây.
+export interface ComboCampaign {
+  start: string;
+  end: string;
+  combos: ComboDeal[];
+  note: { vn: string; en: string };
+  // Giảm giá khi mua lẻ Petite Sirah / Cabernet Sauvignon 6/12/24 lon (chỉ đợt 18-19/12).
+  singleDiscount: boolean;
+}
+
+// Noel 23-25/12/2026: "Giáng sinh an lành - Khui vang trọn vị", 2 combo 300k > 270k.
+export const NOEL_COMBO_DEALS: ComboDeal[] = [
+  {
+    key: 'noel-ron-rang',
+    name: { vn: 'Combo Noel Rộn Ràng', en: 'Festive Noel Combo' },
+    image: '/images/products/combo-noel-ron-rang.jpg',
+    contents: {
+      vn: 'Nhẹ nhàng say sưa. Mỗi combo: 2 Sauvignon Blanc + 4 Petite Sirah.',
+      en: 'Light and lively. Each combo: 2 Sauvignon Blanc + 4 Petite Sirah.',
+    },
+    lines: [
+      { slug: 'sauvignon-blanc', cans: 2, unitPriceVnd: 45_000 },
+      { slug: 'petite-sirah', cans: 4, unitPriceVnd: 45_000 },
+    ],
+  },
+  {
+    key: 'noel-am-ap',
+    name: { vn: 'Combo Noel Ấm Áp', en: 'Cozy Noel Combo' },
+    image: '/images/products/combo-noel-am-ap.jpg',
+    contents: {
+      vn: 'Mulled wine ấm lòng. Mỗi combo: 2 Cabernet Sauvignon + 2 Petite Sirah + 2 Merlot.',
+      en: 'Warm mulled wine. Each combo: 2 Cabernet Sauvignon + 2 Petite Sirah + 2 Merlot.',
+    },
+    lines: [
+      { slug: 'cabernet-sauvignon', cans: 2, unitPriceVnd: 45_000 },
+      { slug: 'petite-sirah', cans: 2, unitPriceVnd: 45_000 },
+      { slug: 'merlot', cans: 2, unitPriceVnd: 45_000 },
+    ],
+  },
+];
+
+export const COMBO_CAMPAIGNS: ComboCampaign[] = [
+  {
+    start: COMBO_DEALS_START,
+    end: COMBO_DEALS_END,
+    combos: COMBO_DEALS,
+    note: { vn: 'Ưu đãi 18-19/12: 300k > 270k mỗi combo 6 lon.', en: '18-19/12 offer: 300k > 270k per 6-can combo.' },
+    singleDiscount: true,
+  },
+  {
+    start: '2026-12-23T00:00:00+07:00',
+    end: '2026-12-26T00:00:00+07:00', // hết ngày 25/12
+    combos: NOEL_COMBO_DEALS,
+    note: {
+      vn: 'Giáng sinh an lành - Khui vang trọn vị. Ưu đãi 23-25/12: 300k > 270k mỗi combo 6 lon.',
+      en: 'Merry Christmas! 23-25/12 offer: 300k > 270k per 6-can combo.',
+    },
+    singleDiscount: false,
+  },
+];
+
+export function activeComboCampaign(now: Date = new Date()): ComboCampaign | null {
+  if (!COMBO_DEALS_ENABLED) return null;
+  const t = now.getTime();
+  return COMBO_CAMPAIGNS.find((c) => t >= Date.parse(c.start) && t < Date.parse(c.end)) ?? null;
+}
+
 export const COMBO_DEALS_TEXT = {
   vn: {
     label: 'combo ưu đãi',

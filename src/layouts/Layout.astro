@@ -10,9 +10,11 @@ import BlackFridayBar from "../components/BlackFridayBar.astro";
 import MetaPixel from "../components/MetaPixel.astro";
 import SnowEffect from "../components/SnowEffect.astro";
 import HolidayPromoBar from "../components/HolidayPromoBar.astro";
+import NoelPromoBar from "../components/NoelPromoBar.astro";
 import { isBlackFridayActive } from "../config/blackFriday";
 import { isSnowActive } from "../config/christmas";
 import { isHolidayPromoActive } from "../config/holidayPromo";
+import { isNoelPromoActive } from "../config/noelPromo";
 
 const { title } = Astro.props;
 
@@ -23,6 +25,7 @@ const blackFriday = isBlackFridayActive();
 // Kept off the cart / checkout / order pages so nothing distracts from paying.
 // Thanh thông báo ưu đãi 18-19/12 (src/config/holidayPromo.ts).
 const holidayPromo = isHolidayPromoActive();
+const noelPromo = isNoelPromoActive();
 const snow = isSnowActive() && !/^\/(en\/)?(cart|checkout|orders)(\/|$)/.test(Astro.url.pathname);
 ---
 
@@ -92,6 +95,7 @@ const snow = isSnowActive() && !/^\/(en\/)?(cart|checkout|orders)(\/|$)/.test(As
     <PageLoader />
     {blackFriday && <BlackFridayBar />}
     {holidayPromo && <HolidayPromoBar />}
+    {noelPromo && <NoelPromoBar />}
     <Header />
     <slot />
     <Footer />

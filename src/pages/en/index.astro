@@ -8,7 +8,9 @@ import BlackFridayCombo from '../../components/BlackFridayCombo.astro';
 import BlackFridayPopup from '../../components/BlackFridayPopup.astro';
 import { isBlackFridayActive } from '../../config/blackFriday';
 import HolidayPromoPopup from '../../components/HolidayPromoPopup.astro';
+import NoelPromoPopup from '../../components/NoelPromoPopup.astro';
 import { isHolidayPromoActive } from '../../config/holidayPromo';
+import { isNoelPromoActive } from '../../config/noelPromo';
 
 // Cache the rendered page at Netlify's edge so visitors don't wait on a
 // function + database round trip every time.
@@ -16,11 +18,13 @@ Astro.response.headers.set('Netlify-CDN-Cache-Control', 'public, max-age=300, st
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400, must-revalidate');
 const blackFriday = isBlackFridayActive();
 const holidayPromo = isHolidayPromoActive();
+const noelPromo = isNoelPromoActive();
 ---
 
 <Layout title="be-wine">
   {blackFriday && <BlackFridayPopup />}
   {holidayPromo && <HolidayPromoPopup />}
+  {noelPromo && <NoelPromoPopup />}
   <div class="relative">
     <Hero />
     <BlackFridayCombo />

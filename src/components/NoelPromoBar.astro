@@ -1,0 +1,61 @@
+---
+// Thanh thông báo ưu đãi Noel 23-25/12: nền trắng, chữ đỏ, điểm Noel (cây thông / bông tuyết), chạy ngang.
+import { getLangFromUrl } from 'src/i18n/utils';
+import { NOEL_PROMO_END, NOEL_PROMO_LINK, noelPromoText } from 'src/config/noelPromo';
+
+const lang = getLangFromUrl(Astro.url);
+const parts = noelPromoText(lang).bar;
+const label = parts.join(' · ');
+---
+
+<a href={NOEL_PROMO_LINK} class="noel-bar block uppercase font-sans font-medium overflow-hidden select-none" aria-label={label} data-promo-end={NOEL_PROMO_END}>
+  <div class="noel-bar-track flex items-center whitespace-nowrap py-2.5" aria-hidden="true">
+    {Array.from({ length: 4 }).map(() =>
+      parts.map((part, i) => (
+        <span class="inline-flex items-center pl-6 text-sm md:text-base">
+          {part}
+          <span class="noel-bar-icon ml-6">{i % 2 === 0 ? '🎄' : '❄️'}</span>
+        </span>
+      ))
+    )}
+  </div>
+</a>
+
+<script is:inline>
+  // Trang có thể bị cache: tự gỡ thanh khi đã hết hạn ưu đãi.
+  document.querySelectorAll('.noel-bar[data-promo-end]').forEach((el) => {
+    if (Date.now() >= Date.parse(el.dataset.promoEnd)) el.remove();
+  });
+</script>
+
+<style>
+  .noel-bar {
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(167, 31, 35, 0.15);
+    color: #a71f23;
+  }
+
+  .noel-bar-icon {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+
+  .noel-bar-track {
+    width: max-content;
+    animation: noel-bar-scroll 40s linear infinite;
+  }
+
+  @keyframes noel-bar-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .noel-bar:hover .noel-bar-track,
+  .noel-bar:focus-visible .noel-bar-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .noel-bar-track { animation: none; }
+  }
+</style>
