@@ -79,7 +79,7 @@ export const NOEL_COMBO_DEALS: ComboDeal[] = [
   {
     key: 'noel-ron-rang',
     name: { vn: 'Combo Noel Rộn Ràng', en: 'Festive Noel Combo' },
-    image: '/images/products/combo-noel-ron-rang.jpg',
+    image: '/images/products/combo-noel-ron-rang-v2.jpg',
     contents: {
       vn: 'Nhẹ nhàng say sưa. Mỗi combo: 2 Sauvignon Blanc + 4 Petite Sirah.',
       en: 'Light and lively. Each combo: 2 Sauvignon Blanc + 4 Petite Sirah.',
@@ -92,7 +92,7 @@ export const NOEL_COMBO_DEALS: ComboDeal[] = [
   {
     key: 'noel-am-ap',
     name: { vn: 'Combo Noel Ấm Áp', en: 'Cozy Noel Combo' },
-    image: '/images/products/combo-noel-am-ap.jpg',
+    image: '/images/products/combo-noel-am-ap-v2.jpg',
     contents: {
       vn: 'Mulled wine ấm lòng. Mỗi combo: 2 Cabernet Sauvignon + 2 Petite Sirah + 2 Merlot.',
       en: 'Warm mulled wine. Each combo: 2 Cabernet Sauvignon + 2 Petite Sirah + 2 Merlot.',
@@ -114,7 +114,7 @@ export const COMBO_CAMPAIGNS: ComboCampaign[] = [
     singleDiscount: true,
   },
   {
-    start: '2026-12-23T00:00:00+07:00',
+    start: '2026-12-21T00:00:00+07:00', // Lam cho chạy sớm từ tối 21/12
     end: '2026-12-26T00:00:00+07:00', // hết ngày 25/12
     combos: NOEL_COMBO_DEALS,
     note: {
