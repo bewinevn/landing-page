@@ -3,7 +3,7 @@
 // tự tắt từ 26/12 00:00. Đổi NOEL_PROMO_ENABLED thành false để tắt ngay.
 // Hai combo Noel nằm trong mục "Combo ưu đãi" trên /products (src/config/comboDeals.ts).
 export const NOEL_PROMO_ENABLED = true;
-export const NOEL_PROMO_START = '2026-12-23T00:00:00+07:00';
+export const NOEL_PROMO_START = '2026-12-21T00:00:00+07:00'; // Lam cho chạy sớm từ tối 21/12
 export const NOEL_PROMO_END = '2026-12-26T00:00:00+07:00'; // hết ngày 25/12
 
 export function isNoelPromoActive(now: Date = new Date()): boolean {
