@@ -19,27 +19,15 @@ const products = await listProducts(locale);
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {products.map((product) => {
-          if (isComboOnly(product.slug)) {
-            // Không bán lẻ: thẻ không bấm được, rê chuột (hoặc trên điện thoại: luôn) hiện dòng chữ.
-            return (
-              <div class="group relative cursor-not-allowed rounded-lg">
-                <Card
-                  image={product.imageUrl ?? ''}
-                  title={product.name}
-                  abbreviation={product.abbreviation}
-                  subtitle={product.description}
-                  isComingSoon={product.isComingSoon} />
-                <div class="pointer-events-none absolute inset-x-0 top-[180px] flex justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-                  <p class="m-0 rounded bg-[#A71E22] px-4 py-2 font-sans text-base font-bold text-white shadow-lg">{t('product.comboOnly')}</p>
-                </div>
-              </div>
-            );
-          }
           // There's no English products/checkout flow yet (only the
           // English home page exists), so English visitors go to Zalo
           // instead of a dead /en/products link.
+          // Loại chỉ bán trong combo: mở /products, trang tự chọn sẵn combo Đủ Vị.
+          const comboOnly = isComboOnly(product.slug);
           const href = lang === 'en'
             ? 'https://zalo.me/3836034200863507097'
+            : comboOnly
+            ? translatePath('/products')
             : translatePath('/products') + `?wine=${product.slug}`;
           return (
             <a
@@ -47,7 +35,7 @@ const products = await listProducts(locale);
               target={lang === 'en' ? '_blank' : undefined}
               rel={lang === 'en' ? 'noopener' : undefined}
               data-astro-prefetch={lang === 'en' ? undefined : 'viewport'}
-              class="block transition-transform duration-200 hover:scale-[1.03] hover:shadow-lg rounded-lg"
+              class="group relative block transition-transform duration-200 hover:scale-[1.03] hover:shadow-lg rounded-lg"
             >
               <Card
                 image={product.imageUrl ?? ''}
@@ -55,6 +43,11 @@ const products = await listProducts(locale);
                 abbreviation={product.abbreviation}
                 subtitle={product.description}
                 isComingSoon={product.isComingSoon} />
+              {comboOnly && (
+                <div class="pointer-events-none absolute inset-x-0 top-[180px] flex justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                  <p class="m-0 rounded bg-[#A71E22] px-4 py-2 font-sans text-base font-bold text-white shadow-lg">{t('product.comboOnly')}</p>
+                </div>
+              )}
             </a>
           );
         })}
