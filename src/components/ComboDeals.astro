@@ -50,6 +50,8 @@ const combos = (campaign?.combos ?? []).map((c) => {
     image: c.image,
     contents: c.contents[loc],
     ready,
+    priceVnd: c.priceVnd ?? COMBO_DEAL_PRICE_VND,
+    oldPriceVnd: c.oldPriceVnd === undefined ? COMBO_DEAL_OLD_PRICE_VND : c.oldPriceVnd,
     maxCombos,
     linesJson: JSON.stringify(
       lines.filter((l) => l.product).map((l) => ({ productId: l.product!.id, cans: l.cans, unitPriceVnd: l.unitPriceVnd })),
@@ -76,7 +78,8 @@ const show = active && combos.length > 0;
           data-combo-key={c.key}
           data-product-name={c.name}
           data-product-image={c.image}
-          data-unit-price={COMBO_DEAL_PRICE_VND}
+          data-unit-price={c.priceVnd}
+          data-old-price={c.oldPriceVnd ?? ''}
           data-available-qty={c.maxCombos}
           data-unit-suffix={text.unitSuffix}
           data-contents={c.contents}

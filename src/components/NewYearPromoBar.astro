@@ -1,0 +1,61 @@
+---
+// Thanh thông báo ưu đãi Năm Mới 29/12 - 02/01: nền trắng, chữ đỏ, điểm pháo hoa / lấp lánh, chạy ngang.
+import { getLangFromUrl } from 'src/i18n/utils';
+import { NEW_YEAR_PROMO_END, NEW_YEAR_PROMO_LINK, newYearPromoText } from 'src/config/newYearPromo';
+
+const lang = getLangFromUrl(Astro.url);
+const parts = newYearPromoText(lang).bar;
+const label = parts.join(' · ');
+---
+
+<a href={NEW_YEAR_PROMO_LINK} class="ny-bar block uppercase font-sans font-medium overflow-hidden select-none" aria-label={label} data-promo-end={NEW_YEAR_PROMO_END}>
+  <div class="ny-bar-track flex items-center whitespace-nowrap py-2.5" aria-hidden="true">
+    {Array.from({ length: 4 }).map(() =>
+      parts.map((part, i) => (
+        <span class="inline-flex items-center pl-6 text-sm md:text-base">
+          {part}
+          <span class="ny-bar-icon ml-6">{i % 2 === 0 ? '🎆' : '✨'}</span>
+        </span>
+      ))
+    )}
+  </div>
+</a>
+
+<script is:inline>
+  // Trang có thể bị cache: tự gỡ thanh khi đã hết hạn ưu đãi.
+  document.querySelectorAll('.ny-bar[data-promo-end]').forEach((el) => {
+    if (Date.now() >= Date.parse(el.dataset.promoEnd)) el.remove();
+  });
+</script>
+
+<style>
+  .ny-bar {
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(167, 31, 35, 0.15);
+    color: #a71f23;
+  }
+
+  .ny-bar-icon {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+
+  .ny-bar-track {
+    width: max-content;
+    animation: ny-bar-scroll 40s linear infinite;
+  }
+
+  @keyframes ny-bar-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ny-bar:hover .ny-bar-track,
+  .ny-bar:focus-visible .ny-bar-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ny-bar-track { animation: none; }
+  }
+</style>

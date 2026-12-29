@@ -76,7 +76,12 @@ function init() {
     wineOptions.forEach((o) => (o.dataset.selected = "false"));
     if (canQtySection) canQtySection.style.display = "none";
     qtySection!.hidden = false;
-    if (oldPriceEl) oldPriceEl.hidden = false;
+    if (oldPriceEl) {
+      // Combo có thể không có giá gạch ngang (data-old-price rỗng).
+      const old = parseInt(btn.dataset.oldPrice ?? "", 10);
+      if (old > 0) oldPriceEl.textContent = `${formatVnd(old)} ₫`;
+      oldPriceEl.hidden = !(old > 0);
+    }
     if (contentsEl) contentsEl.textContent = btn.dataset.contents ?? "";
     if (imageEl) imageEl.src = btn.dataset.productImage ?? "";
     // Ảnh combo là ảnh banner, không phải ảnh lon: cho tràn khung.

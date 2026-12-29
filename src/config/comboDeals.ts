@@ -24,6 +24,10 @@ export interface ComboDeal {
   image: string;
   contents: { vn: string; en: string };
   lines: { slug: string; cans: number; unitPriceVnd: number }[];
+  // Giá riêng của combo (mặc định COMBO_DEAL_PRICE_VND / COMBO_DEAL_OLD_PRICE_VND).
+  // oldPriceVnd = null: không hiện giá gạch ngang. Tổng các dòng lines phải bằng priceVnd.
+  priceVnd?: number;
+  oldPriceVnd?: number | null;
 }
 
 export const COMBO_DEALS: ComboDeal[] = [
@@ -105,6 +109,45 @@ export const NOEL_COMBO_DEALS: ComboDeal[] = [
   },
 ];
 
+// Năm Mới 29/12/2026 - 02/01/2027: "Năm Mới Tưng Bừng - Khui Vang Khởi Sắc".
+export const NEW_YEAR_COMBO_DEALS: ComboDeal[] = [
+  {
+    key: 'nam-moi-vang-do',
+    name: { vn: 'Combo Vang Đỏ Mừng Năm Mới', en: 'New Year Red Wine Combo' },
+    image: '/images/products/combo-nam-moi-vang-do.jpg',
+    contents: {
+      vn: 'Mỗi combo: 3 Merlot + 3 Cabernet Sauvignon.',
+      en: 'Each combo: 3 Merlot + 3 Cabernet Sauvignon.',
+    },
+    // 250k không chia đều cho 6 lon: 3 x 42k + 2 x 41k + 1 x 42k = 250k.
+    lines: [
+      { slug: 'merlot', cans: 3, unitPriceVnd: 42_000 },
+      { slug: 'cabernet-sauvignon', cans: 2, unitPriceVnd: 41_000 },
+      { slug: 'cabernet-sauvignon', cans: 1, unitPriceVnd: 42_000 },
+    ],
+    priceVnd: 250_000,
+    oldPriceVnd: 300_000,
+  },
+  {
+    key: 'nam-moi-du-vi',
+    name: { vn: 'Combo Đủ Vị Vang Bừng Sắc', en: 'All-Flavors Combo' },
+    image: '/images/products/combo-nam-moi-du-vi.jpg',
+    contents: {
+      vn: 'Mỗi combo: 1 Sauvignon Blanc + 1 Zinfandel + 1 Cabernet Sauvignon + 2 Petite Sirah + 1 Merlot.',
+      en: 'Each combo: 1 Sauvignon Blanc + 1 Zinfandel + 1 Cabernet Sauvignon + 2 Petite Sirah + 1 Merlot.',
+    },
+    lines: [
+      { slug: 'sauvignon-blanc', cans: 1, unitPriceVnd: 50_000 },
+      { slug: 'zinfandel', cans: 1, unitPriceVnd: 50_000 },
+      { slug: 'cabernet-sauvignon', cans: 1, unitPriceVnd: 50_000 },
+      { slug: 'petite-sirah', cans: 2, unitPriceVnd: 50_000 },
+      { slug: 'merlot', cans: 1, unitPriceVnd: 50_000 },
+    ],
+    priceVnd: 300_000,
+    oldPriceVnd: null,
+  },
+];
+
 export const COMBO_CAMPAIGNS: ComboCampaign[] = [
   {
     start: COMBO_DEALS_START,
@@ -120,6 +163,16 @@ export const COMBO_CAMPAIGNS: ComboCampaign[] = [
     note: {
       vn: 'Giáng sinh an lành - Khui vang trọn vị. Ưu đãi 23-25/12: 300k > 270k mỗi combo 6 lon.',
       en: 'Merry Christmas! 23-25/12 offer: 300k > 270k per 6-can combo.',
+    },
+    singleDiscount: false,
+  },
+  {
+    start: '2026-12-29T00:00:00+07:00',
+    end: '2027-01-03T00:00:00+07:00', // hết ngày 02/01/2027
+    combos: NEW_YEAR_COMBO_DEALS,
+    note: {
+      vn: 'Năm Mới Tưng Bừng - Khui Vang Khởi Sắc. Ưu đãi 29/12 - 02/01.',
+      en: 'Happy New Year! Offer valid 29/12 - 02/01.',
     },
     singleDiscount: false,
   },
