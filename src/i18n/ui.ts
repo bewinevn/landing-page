@@ -36,6 +36,7 @@ export const languages = {
         'product.canUnit': 'lon',
         'product.perCan': '/ lon',
         'product.freeShip': 'freeship',
+        'product.comboOnly': 'chỉ có trong combo',
         'product.contactZaloPrefix': 'liên hệ đặt hàng qua',
 
         'cart.title': 'Giỏ hàng của bạn',
@@ -112,6 +113,7 @@ export const languages = {
       'product.canUnit': 'cans',
       'product.perCan': '/ can',
       'product.freeShip': 'free shipping',
+      'product.comboOnly': 'only available in combos',
       'product.contactZaloPrefix': 'contact us to order via',
 
       'cart.title': 'Your cart',

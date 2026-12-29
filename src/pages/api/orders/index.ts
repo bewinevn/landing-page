@@ -1,6 +1,8 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
+import { isComboOnly } from "../../../config/comboOnly";
 import { createOrder } from "../../../modules/orders";
+import { getProductRowsByIds } from "../../../modules/products";
 import { ValidationError } from "../../../shared/errors/app-error";
 import { errorResponse, jsonResponse } from "../../../shared/http/api-response";
 
@@ -32,6 +34,14 @@ export const POST: APIRoute = async ({ request }) => {
       throw new ValidationError("Invalid JSON body");
     });
     const input = checkoutSchema.parse(body);
+
+    // Loại chỉ bán trong combo: chặn dòng mua lẻ (không có giá combo), ví dụ giỏ cũ còn lưu
+    // trên máy khách. Đơn nhập tay trong admin không đi qua đây.
+    const singleIds = input.items.filter((i) => i.unitPriceOverrideVnd === undefined).map((i) => i.productId);
+    const singleRows = await getProductRowsByIds(singleIds);
+    if (singleRows.some((p) => isComboOnly(p.slug))) {
+      throw new ValidationError("Zinfandel và Sauvignon Blanc chỉ có trong combo");
+    }
 
     const result = await createOrder(input);
 

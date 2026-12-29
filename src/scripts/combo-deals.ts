@@ -23,9 +23,12 @@ function init() {
 
   const oldPriceEl = document.getElementById("combo-deal-old-price");
 
-  // Trang lấy từ cache sau khi hết đợt ưu đãi: bỏ hẳn mục combo.
-  const promoEnd = optionsWrap.dataset.promoEnd;
-  if (promoEnd && Date.now() >= Date.parse(promoEnd)) {
+  // Trang lấy từ cache sau khi hết đợt ưu đãi: bỏ combo của đợt đó, giữ combo bán lâu dài.
+  optionsWrap.querySelectorAll<HTMLButtonElement>("[data-combo-deal]").forEach((b) => {
+    const end = b.dataset.promoEnd;
+    if (end && Date.now() >= Date.parse(end)) b.remove();
+  });
+  if (!optionsWrap.querySelector("[data-combo-deal]")) {
     optionsWrap.remove();
     qtySection.remove();
     oldPriceEl?.remove();
@@ -35,6 +38,7 @@ function init() {
   const comboBtns = optionsWrap.querySelectorAll<HTMLButtonElement>("[data-combo-deal]");
   const qtyBtns = qtySection.querySelectorAll<HTMLButtonElement>("[data-combo-deal-qty]");
   const contentsEl = document.getElementById("combo-deal-contents");
+  const noteEl = document.getElementById("combo-deal-note");
   const wineOptions = document.querySelectorAll<HTMLButtonElement>("[data-wine-option]");
   const canQtySection = document.getElementById("can-qty-section");
   const imageEl = document.getElementById("configurator-image") as HTMLImageElement | null;
@@ -83,6 +87,7 @@ function init() {
       oldPriceEl.hidden = !(old > 0);
     }
     if (contentsEl) contentsEl.textContent = btn.dataset.contents ?? "";
+    if (noteEl) noteEl.textContent = btn.dataset.note ?? "";
     if (imageEl) imageEl.src = btn.dataset.productImage ?? "";
     // Ảnh combo là ảnh banner, không phải ảnh lon: cho tràn khung.
     imageFrameEl?.classList.remove("p-6");
@@ -180,7 +185,10 @@ function init() {
 
   // Link sẵn tới combo: /products?combo=mix-vang-do (hoặc petite-sirah, cabernet-sauvignon).
   const wanted = new URLSearchParams(window.location.search).get("combo");
-  const target = Array.from(comboBtns).find((b) => b.dataset.comboKey === wanted);
+  // Không có link sẵn thì mở với combo mặc định (combo Đủ Vị), dù khách vào từ đâu.
+  const byKey = (key: string | null | undefined) =>
+    Array.from(comboBtns).find((b) => !b.disabled && b.dataset.comboKey === key);
+  const target = byKey(wanted) ?? byKey(optionsWrap.dataset.defaultCombo);
   if (target) setTimeout(() => selectCombo(target), 0);
 
   // Tải trước ảnh combo để đổi ảnh không phải chờ.

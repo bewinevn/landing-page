@@ -17,7 +17,7 @@ function init() {
 
   let selectedWine = Array.from(wineOptions).find((b) => b.dataset.selected === "true") ?? wineOptions[0];
   let selectedQty = parseInt(
-    Array.from(qtyOptions).find((b) => b.dataset.selected === "true")?.dataset.qty ?? "3",
+    Array.from(qtyOptions).find((b) => b.dataset.selected === "true")?.dataset.qty ?? "6",
     10
   );
 
@@ -54,7 +54,7 @@ function init() {
 
   function selectQty(btn: HTMLButtonElement) {
     if (btn.disabled) return;
-    selectedQty = parseInt(btn.dataset.qty ?? "3", 10);
+    selectedQty = parseInt(btn.dataset.qty ?? "6", 10);
     render();
   }
 

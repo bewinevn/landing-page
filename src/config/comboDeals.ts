@@ -128,6 +128,11 @@ export const NEW_YEAR_COMBO_DEALS: ComboDeal[] = [
     priceVnd: 250_000,
     oldPriceVnd: 300_000,
   },
+];
+
+// Combo bán lâu dài, không theo đợt: luôn đứng đầu mục "Combo ưu đãi", và combo đầu tiên
+// còn hàng được chọn sẵn khi mở /products (Lam, 29/12/2026: giữ combo Đủ Vị sau 02/01).
+export const ALWAYS_COMBO_DEALS: ComboDeal[] = [
   {
     key: 'nam-moi-du-vi',
     name: { vn: 'Combo Đủ Vị Vang Bừng Sắc', en: 'All-Flavors Combo' },
@@ -147,6 +152,24 @@ export const NEW_YEAR_COMBO_DEALS: ComboDeal[] = [
     oldPriceVnd: null,
   },
 ];
+
+/** Số combo (tối đa mức chọn cao nhất) mà tồn kho đủ cho; cộng dồn khi một loại vang có ở nhiều dòng. */
+export function maxCombosFor(deal: ComboDeal, products: { slug: string; availableQty: number }[]): number {
+  const cansBySlug = new Map<string, number>();
+  for (const l of deal.lines) cansBySlug.set(l.slug, (cansBySlug.get(l.slug) ?? 0) + l.cans);
+  return Math.min(
+    Math.max(...COMBO_DEAL_QTY_OPTIONS),
+    ...[...cansBySlug].map(([slug, cans]) =>
+      Math.floor((products.find((p) => p.slug === slug)?.availableQty ?? 0) / cans),
+    ),
+  );
+}
+
+/** Combo được chọn sẵn khi mở /products; null thì trang mở với loại vang lẻ như trước. */
+export function defaultCombo(products: { slug: string; availableQty: number }[]): ComboDeal | null {
+  if (!COMBO_DEALS_ENABLED) return null;
+  return ALWAYS_COMBO_DEALS.find((c) => maxCombosFor(c, products) > 0) ?? null;
+}
 
 export const COMBO_CAMPAIGNS: ComboCampaign[] = [
   {
