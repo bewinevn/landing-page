@@ -15,7 +15,11 @@ import {
   SINGLE_DISCOUNT_SLUGS,
   SINGLE_DISCOUNT_QTYS,
   SINGLE_DISCOUNT_UNIT_PRICE_VND,
+  ALWAYS_COMBO_DEALS,
+  COMBO_DEALS_ENABLED,
   activeComboCampaign,
+  defaultCombo,
+  maxCombosFor,
 } from 'src/config/comboDeals';
 
 interface Props {
@@ -28,24 +32,23 @@ const lang = getLangFromUrl(Astro.url);
 const loc = lang === 'en' ? 'en' : 'vn';
 const text = COMBO_DEALS_TEXT[loc];
 const campaign = activeComboCampaign();
-const active = campaign !== null;
-const maxQty = Math.max(...COMBO_DEAL_QTY_OPTIONS);
+// Combo bán lâu dài đứng đầu, rồi tới combo của đợt đang chạy (tự tắt khi hết đợt).
+const deals = COMBO_DEALS_ENABLED
+  ? [
+      ...ALWAYS_COMBO_DEALS.map((c) => ({ ...c, end: '', note: '' })),
+      ...(campaign?.combos ?? []).map((c) => ({ ...c, end: campaign!.end, note: campaign!.note[loc] })),
+    ]
+  : [];
+const defaultKey = defaultCombo(products)?.key ?? '';
 
-const combos = (campaign?.combos ?? []).map((c) => {
+const combos = deals.map((c) => {
   const lines = c.lines.map((l) => ({ ...l, product: products.find((p) => p.slug === l.slug) }));
   const ready = lines.every((l) => l.product);
-  // Số combo tồn kho đủ cho (cộng dồn khi một loại vang có ở nhiều dòng).
-  const maxCombos = ready
-    ? Math.min(
-        maxQty,
-        ...lines.map((l) => {
-          const cansPerCombo = lines.filter((x) => x.slug === l.slug).reduce((s, x) => s + x.cans, 0);
-          return Math.floor((l.product!.availableQty ?? 0) / cansPerCombo);
-        }),
-      )
-    : 0;
+  const maxCombos = maxCombosFor(c, products);
   return {
     key: c.key,
+    end: c.end,
+    note: c.note,
     name: c.name[loc],
     image: c.image,
     contents: c.contents[loc],
@@ -58,13 +61,13 @@ const combos = (campaign?.combos ?? []).map((c) => {
     ),
   };
 }).filter((c) => c.ready);
-const show = active && combos.length > 0;
+const show = combos.length > 0;
 ---
 
 {show && part === 'options' && (
   <div
     id="combo-deals-options"
-    data-promo-end={campaign?.end}
+    data-default-combo={defaultKey}
     data-single-slugs={JSON.stringify(campaign?.singleDiscount ? SINGLE_DISCOUNT_SLUGS : [])}
     data-single-qtys={JSON.stringify(SINGLE_DISCOUNT_QTYS)}
     data-single-unit-price={SINGLE_DISCOUNT_UNIT_PRICE_VND}
@@ -76,6 +79,8 @@ const show = active && combos.length > 0;
           type="button"
           data-combo-deal
           data-combo-key={c.key}
+          data-promo-end={c.end}
+          data-note={c.note}
           data-product-name={c.name}
           data-product-image={c.image}
           data-unit-price={c.priceVnd}
@@ -132,6 +137,6 @@ const show = active && combos.length > 0;
       ))}
     </div>
     <p id="combo-deal-contents" class="m-0 mt-3 text-sm text-[#666]"></p>
-    <p class="m-0 mt-1 text-xs text-[#999]">{campaign?.note[loc]}</p>
+    <p id="combo-deal-note" class="m-0 mt-1 text-xs text-[#999]"></p>
   </div>
 )}
